@@ -1,0 +1,105 @@
+/* Motion. Every effect here has a reduced-motion fallback at the bottom. */
+
+
+/* 1. Pace-light strip: LEDs light up in a travelling wave */
+.leds { display: grid; grid-auto-flow: column; gap: 5px; align-items: center; }
+.leds i { width: 7px; height: 7px; border-radius: 50%; background: var(--led-off); animation: led 1.4s linear infinite; animation-delay: calc(var(--i) * 70ms); }
+.leds i { border-radius: 1px; width: 9px; height: 5px; }
+@keyframes led {
+  0%, 100% { background: var(--led-off); }
+  8% { background: var(--you); }
+  22% { background: color-mix(in oklab, var(--you) 40%, var(--led-off)); }
+  36% { background: var(--led-off); }
+}
+.leds.progress i { animation: none; }
+.leds.progress i.on { background: var(--you); transition: background var(--t-fast); }
+
+/* Boot loader */
+.boot { position: absolute; inset: 0; z-index: var(--z-sheet); display: grid; place-content: center; gap: 22px; justify-items: center; background: var(--bg); transition: opacity 420ms var(--ease-out), visibility 0s linear 420ms; }
+.boot[data-done] { opacity: 0; visibility: hidden; }
+.boot p { color: var(--muted); font-weight: 650; }
+.finish-scene { width: min(360px, 86vw); overflow: visible; }
+.finish-scene .fs-edge { stroke: var(--line); stroke-width: 3; }
+.finish-scene .fs-lane { stroke: var(--faint); stroke-width: 3; stroke-dasharray: 14 26; stroke-linecap: round; }
+.finish-scene .fs-line { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.finish-scene .fs-post { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.finish-scene .fs-tape { stroke: var(--behind); stroke-width: 4; stroke-linecap: round; fill: none; }
+.finish-scene .fs-runner line { stroke: var(--ink); stroke-width: 8; stroke-linecap: round; }
+.finish-scene .fs-runner circle { fill: var(--ink); }
+
+/* 2. Pace-light skeletons: a light sweeps along the bottom edge */
+.skel { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--surface); border: var(--rule) solid var(--line); }
+.skel .bone { height: 14px; border-radius: 7px; background: var(--surface-2); margin: 12px 18px; }
+.skel .bone.big { height: 34px; width: 55%; }
+.skel .bone.short { width: 35%; }
+.skel::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 30%; background: linear-gradient(90deg, transparent, var(--you), transparent); animation: sweep 1.3s var(--ease-in-out) infinite; }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+
+/* 3. Runner contact sheet (Muybridge-style frames) */
+.runner-wrap { display: grid; gap: 14px; justify-items: center; }
+.runner { width: 120px; height: 120px; }
+.runner line, .runner circle { stroke: var(--ink); stroke-width: 9; stroke-linecap: round; }
+.runner circle { fill: var(--ink); stroke-width: 0; }
+.frames { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; width: min(420px, 100%); }
+.frames svg { width: 100%; aspect-ratio: 1; border-radius: 6px; background: var(--surface-2); border: var(--rule) solid var(--line); }
+.frames svg line, .frames svg circle { stroke: var(--faint); stroke-width: 9; stroke-linecap: round; }
+.frames svg circle { fill: var(--faint); stroke-width: 0; }
+.frames svg.on { border-color: var(--you); background: var(--you-soft); }
+.frames svg.on line, .frames svg.on circle { stroke: var(--you-text); fill: var(--you-text); }
+
+/* 4. Race-clock numbers: digits roll into place */
+.roll { display: inline-flex; vertical-align: bottom; }
+/* Heavy narrow digits draw slightly past their advance width; the padding keeps them unclipped. */
+.roll .d { display: inline-block; height: 1em; line-height: 1; overflow: hidden; padding-right: 0.08em; margin-right: -0.08em; }
+.roll .d > span { display: flex; flex-direction: column; transition: transform 900ms var(--ease-out); }
+.roll .d > span > b { height: 1em; font-weight: inherit; }
+
+/* 5. Photo finish: a scan line sweeps once and prints the new best */
+.photo-finish::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 3px, color-mix(in oklab, var(--ink) 6%, transparent) 3px 4px); opacity: 0; pointer-events: none; }
+.photo-finish::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 3px; background: var(--you); opacity: 0; pointer-events: none; }
+.photo-finish::after { background: var(--ink); }
+.photo-finish.run::after { animation: scan 1.1s var(--ease-in-out) 1 forwards; }
+.photo-finish.run::before { animation: scanTex 1.1s linear 1 forwards; }
+.photo-finish.run .pb-time { animation: printIn 1.1s steps(1) 1; }
+@keyframes scan { 0% { opacity: 1; transform: translateX(0); } 90% { opacity: 1; } 100% { opacity: 0; transform: translateX(min(1100px, 100cqw)); } }
+@keyframes scanTex { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes printIn { 0% { clip-path: inset(0 100% 0 0); } }
+.photo-finish.run .pb-time { animation: reveal 1.1s var(--ease-in-out) 1 both; }
+@keyframes reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* 6. Lines that run: drawn with stroke-dashoffset set from JS */
+.draw { transition: stroke-dashoffset var(--draw-ms, 1200ms) var(--ease-out); }
+
+/* 7. Footstep dots: alternate left-right drop */
+.dot.drop { animation: footDrop 420ms var(--ease-out) both; animation-delay: calc(var(--i) * 18ms); }
+.dot.drop.l { --dx: -3px; } .dot.drop.r { --dx: 3px; }
+@keyframes footDrop { from { opacity: 0; transform: translate(var(--dx), -10px); } to { opacity: 1; transform: none; } }
+
+/* 10. Magnetic buttons */
+.magnetic { transition: transform 260ms var(--ease-out); will-change: transform; }
+
+/* 13. Card grows into page: shared element names */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 260ms; animation-timing-function: var(--ease-out); }
+::view-transition-group(*) { animation-duration: 420ms; animation-timing-function: var(--ease-out); }
+
+/* 15. Chips snap in */
+.chip { animation: chipIn 260ms var(--ease-out) both; }
+@keyframes chipIn { from { opacity: 0; transform: scale(0.92); } }
+
+/* 16. Pull to update: lane lines stretch */
+.pull { height: 0; overflow: hidden; display: grid; place-items: center; transition: height 260ms var(--ease-out); }
+.pull .lanes { display: grid; gap: 6px; width: 70%; }
+.pull .lanes i { height: 2px; background: var(--line); transform-origin: center; }
+
+/* Entrance for freshly rendered views (content is visible without it) */
+.view-in > * { animation: rise 520ms var(--ease-out) both; animation-delay: calc(var(--k, 0) * 60ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .leds i, .skel::after, .week-fill::after { animation: none !important; }
+  .leds i:nth-child(-n+4) { background: var(--you); }
+  .photo-finish::after, .photo-finish::before { display: none; }
+  .photo-finish.run .pb-time { animation: none; }
+  .magnetic { transform: none !important; }
+  .view-in > *, .chip, .dot.drop { animation: none !important; }
+}

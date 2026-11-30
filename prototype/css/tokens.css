@@ -1,0 +1,104 @@
+/* Design tokens. Three directions, each with a dark and a light mode.
+   Components only ever read the semantic tokens (--bg, --ink, --you ...). */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);      /* quint out */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 160ms;
+  --t-med: 320ms;
+  --t-slow: 640ms;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+  --z-sticky: 10; --z-nav: 20; --z-sheet: 40; --z-toast: 60; --z-proto: 80;
+  --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.08rem);
+  --step-1: clamp(1.2rem, 1.12rem + 0.35vw, 1.4rem);
+  --step-2: clamp(1.5rem, 1.35rem + 0.7vw, 1.95rem);
+  --step-3: clamp(2rem, 1.7rem + 1.4vw, 2.9rem);
+  --step-4: clamp(2.6rem, 2.1rem + 2.4vw, 4.2rem);
+}
+
+/* ---------- A. Pace Light: night track, LED pacing lights ---------- */
+[data-direction="pace"] {
+  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font-body: "Hanken Grotesk", system-ui, sans-serif;
+  --font-num: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --display-weight: 800;
+  --num-tracking: 0.01em;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --rule: 1px;
+}
+[data-direction="pace"][data-theme="dark"] {
+  --bg: #0a0e13; --surface: #11171f; --surface-2: #17202a; --line: #243140;
+  --ink: #e9eff4; --muted: #a3b1bf; --faint: #6f7f8f;
+  --you: #43f28b; --you-ink: #04210f; --you-text: #43f28b; --you-soft: rgb(67 242 139 / 0.14);
+  --pacer: #5aa9ff; --pacer-text: #7dbbff; --pacer-soft: rgb(90 169 255 / 0.16);
+  --behind: #ffb547; --danger: #ff7a7a; --glow: rgb(67 242 139 / 0.55);
+  --led-off: #1d2a36;
+}
+[data-direction="pace"][data-theme="light"] {
+  --bg: #eef2f5; --surface: #ffffff; --surface-2: #f5f8fa; --line: #d6dee6;
+  --ink: #0b1218; --muted: #475563; --faint: #6b7886;
+  --you: #19c46a; --you-ink: #02170a; --you-text: #087a3f; --you-soft: rgb(25 196 106 / 0.13);
+  --pacer: #2f7fe0; --pacer-text: #1a5fb4; --pacer-soft: rgb(47 127 224 / 0.12);
+  --behind: #a35f00; --danger: #c22f2f; --glow: rgb(25 196 106 / 0.45);
+  --led-off: #d3dce4;
+}
+
+/* ---------- B. Race Bib: Tyvek white, ink black, signal yellow ---------- */
+[data-direction="bib"] {
+  --font-display: "Archivo", "Arial Narrow", sans-serif;
+  --font-body: "Archivo", system-ui, sans-serif;
+  --font-num: "Archivo", "Arial Narrow", sans-serif;
+  --display-weight: 900;
+  --num-stretch: 62%;
+  --num-tracking: -0.01em;
+  --radius: 4px;
+  --radius-sm: 2px;
+  --rule: 2px;
+}
+[data-direction="bib"][data-theme="light"] {
+  --bg: #ececec; --surface: #ffffff; --surface-2: #f6f6f6; --line: #111111;
+  --ink: #0d0d0d; --muted: #3f3f3f; --faint: #6a6a6a;
+  --you: #ffe600; --you-ink: #0d0d0d; --you-text: #0d0d0d; --you-soft: #fff7a8;
+  --pacer: #2f5bff; --pacer-text: #1f45d6; --pacer-soft: rgb(47 91 255 / 0.12);
+  --behind: #d4322c; --danger: #d4322c; --glow: rgb(255 230 0 / 0.9);
+  --led-off: #d9d9d9;
+}
+[data-direction="bib"][data-theme="dark"] {
+  --bg: #0b0b0b; --surface: #161616; --surface-2: #1f1f1f; --line: #f2f2f0;
+  --ink: #f2f2f0; --muted: #c4c4c4; --faint: #8f8f8f;
+  --you: #ffe600; --you-ink: #0d0d0d; --you-text: #ffe600; --you-soft: rgb(255 230 0 / 0.16);
+  --pacer: #7c9bff; --pacer-text: #9db4ff; --pacer-soft: rgb(124 155 255 / 0.16);
+  --behind: #ff7a70; --danger: #ff7a70; --glow: rgb(255 230 0 / 0.6);
+  --led-off: #2a2a2a;
+}
+
+/* ---------- C. Violet Track: Paris-purple surface, lane lines, lime ---------- */
+[data-direction="violet"] {
+  --font-display: "Syne", system-ui, sans-serif;
+  --font-body: "Manrope", system-ui, sans-serif;
+  --font-num: "Manrope", system-ui, sans-serif;
+  --display-weight: 800;
+  --num-tracking: -0.02em;
+  --radius: 22px;
+  --radius-sm: 999px;
+  --rule: 1px;
+}
+[data-direction="violet"][data-theme="dark"] {
+  --bg: #241a52; --surface: #2f2370; --surface-2: #3a2c85; --line: rgb(255 255 255 / 0.2);
+  --ink: #f6f3ff; --muted: #d3cbf5; --faint: #a79bdc;
+  --you: #d4ff3f; --you-ink: #1b1440; --you-text: #d4ff3f; --you-soft: rgb(212 255 63 / 0.16);
+  --pacer: #7fe6ff; --pacer-text: #9aecff; --pacer-soft: rgb(127 230 255 / 0.16);
+  --behind: #ffb199; --danger: #ff9b8a; --glow: rgb(212 255 63 / 0.55);
+  --led-off: #4a3b9a;
+}
+[data-direction="violet"][data-theme="light"] {
+  --bg: #ebe7fb; --surface: #ffffff; --surface-2: #f4f1ff; --line: #cfc6f2;
+  --ink: #1b1440; --muted: #4a4180; --faint: #6c63a3;
+  --you: #c6f53a; --you-ink: #1b1440; --you-text: #4d2fd6; --you-soft: rgb(198 245 58 / 0.3);
+  --pacer: #3a7bd5; --pacer-text: #1f5bb0; --pacer-soft: rgb(58 123 213 / 0.12);
+  --behind: #b4421f; --danger: #b4421f; --glow: rgb(198 245 58 / 0.8);
+  --led-off: #ddd6fa;
+}

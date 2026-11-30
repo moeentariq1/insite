@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pacelight: three UI options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Big+Shoulders+Display:wght@600;700;800&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/motion.css">
+<link rel="stylesheet" href="css/options.css">
+</head>
+<body data-direction="pace" data-theme="dark">
+  <header class="opt-bar">
+    <div class="opt-title"><b>Pacelight</b><span>Three UI options · made-up data</span></div>
+    <div class="opt-group" role="group" aria-label="Option">
+      <button data-dir="pace" aria-pressed="true"><b>A</b> Pace Light</button>
+      <button data-dir="bib" aria-pressed="false"><b>B</b> Race Bib</button>
+      <button data-dir="violet" aria-pressed="false"><b>C</b> Violet Track</button>
+    </div>
+    <div class="opt-group" role="group" aria-label="Mode">
+      <button data-theme-btn="dark" aria-pressed="true">Dark</button>
+      <button data-theme-btn="light" aria-pressed="false">Light</button>
+    </div>
+    <button class="opt-replay" data-replay>Replay animations</button>
+  </header>
+
+  <p class="opt-pitch" data-pitch></p>
+
+  <div class="frames-row">
+    <figure class="frame"><figcaption>Home</figcaption><div class="app" data-screen="home"><main class="main" data-main></main></div></figure>
+    <figure class="frame"><figcaption>5k page</figcaption><div class="app" data-screen="dist"><main class="main" data-main></main></div></figure>
+    <figure class="frame"><figcaption>Compare</figcaption><div class="app" data-screen="compare"><main class="main" data-main></main></div></figure>
+    <figure class="frame"><figcaption>Loading and import</figcaption><div class="app" data-screen="loading"><main class="main" data-main></main></div></figure>
+  </div>
+
+  <dialog id="sheet" class="sheet"></dialog>
+  <dialog id="confirm" class="sheet confirm"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/options.js"></script>
+</body>
+</html>

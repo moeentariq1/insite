@@ -1,0 +1,63 @@
+/* Race Bib design tokens: Tyvek white, ink black, signal yellow.
+   Components read only the semantic tokens (--bg, --ink, --you ...).
+   Light by default. Dark when the runner picks it, or picks "Match device" on a dark device (html[data-theme]). */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --t-fast: 160ms;
+  --t-med: 320ms;
+  --t-slow: 640ms;
+  --z-sticky: 10; --z-nav: 20; --z-sheet: 40; --z-toast: 60; --z-boot: 80;
+  --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.08rem);
+  /* Phone sizes about 15% smaller than before (2026-12-01); desktop sizes unchanged. */
+  --step-1: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+  --step-2: clamp(1.3rem, 1.1rem + 1vw, 1.95rem);
+  --step-3: clamp(1.6rem, 1.25rem + 1.8vw, 2.9rem);
+  --step-4: clamp(2.2rem, 1.6rem + 3vw, 4.2rem);
+
+  --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
+  --font-body: var(--font-archivo), system-ui, sans-serif;
+  --font-num: var(--font-archivo), "Arial Narrow", sans-serif;
+  --display-weight: 900;
+  --num-stretch: 62%;
+  --num-tracking: -0.01em;
+  --radius: 4px;
+  --radius-sm: 2px;
+  --rule: 2px;
+
+  --strava-orange: #fc5200;
+}
+
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --bg: #ececec; --surface: #ffffff; --surface-2: #f6f6f6; --line: #111111;
+  --ink: #0d0d0d; --muted: #3f3f3f; --faint: #5f5f5f;
+  --you: #ffe600; --you-ink: #0d0d0d; --you-text: #0d0d0d; --you-soft: #fff7a8;
+  --pacer: #2f5bff; --pacer-text: #1f45d6; --pacer-soft: rgb(47 91 255 / 0.12);
+  --behind: #c22a24; --danger: #c22a24;
+  --led-off: #d9d9d9;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    color-scheme: dark;
+    --bg: #0b0b0b; --surface: #161616; --surface-2: #1f1f1f; --line: #f2f2f0;
+    --ink: #f2f2f0; --muted: #c4c4c4; --faint: #9a9a9a;
+    --you: #ffe600; --you-ink: #0d0d0d; --you-text: #ffe600; --you-soft: rgb(255 230 0 / 0.16);
+    --pacer: #7c9bff; --pacer-text: #9db4ff; --pacer-soft: rgb(124 155 255 / 0.16);
+    --behind: #ff7a70; --danger: #ff7a70;
+    --led-off: #2a2a2a;
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0b0b; --surface: #161616; --surface-2: #1f1f1f; --line: #f2f2f0;
+  --ink: #f2f2f0; --muted: #c4c4c4; --faint: #9a9a9a;
+  --you: #ffe600; --you-ink: #0d0d0d; --you-text: #ffe600; --you-soft: rgb(255 230 0 / 0.16);
+  --pacer: #7c9bff; --pacer-text: #9db4ff; --pacer-soft: rgb(124 155 255 / 0.16);
+  --behind: #ff7a70; --danger: #ff7a70;
+  --led-off: #2a2a2a;
+}

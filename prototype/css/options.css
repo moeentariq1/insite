@@ -1,0 +1,27 @@
+/* The options board: three looks, four phone screens each. Not part of the product. */
+body { min-height: 100dvh; }
+.opt-bar { position: sticky; top: 0; z-index: var(--z-proto); display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 12px 24px; background: #0d0d0d; color: #eee; font: 500 14px/1.3 system-ui, sans-serif; border-bottom: 1px solid #2b2b2b; }
+.opt-title { display: grid; margin-right: auto; }
+.opt-title b { font-size: 16px; color: #fff; }
+.opt-title span { color: #9a9a9a; font-size: 12.5px; }
+.opt-group { display: flex; gap: 6px; }
+.opt-bar button { min-height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid #3a3a3a; background: #1c1c1c; color: #ddd; font: inherit; }
+.opt-bar button b { margin-right: 6px; }
+.opt-bar button[aria-pressed="true"] { background: #fff; color: #111; border-color: #fff; }
+.opt-replay { border-style: dashed !important; }
+.opt-pitch { max-width: 860px; margin: 22px auto 0; padding: 0 24px; color: var(--muted); font-size: var(--step-0); text-align: center; }
+.opt-pitch b { color: var(--ink); }
+
+.frames-row { display: flex; gap: 28px; padding: 24px 24px 64px; overflow-x: auto; justify-content: safe center; align-items: flex-start; }
+.frame { margin: 0; flex: none; display: grid; gap: 10px; justify-items: center; }
+.frame figcaption { color: var(--muted); font: 650 13px/1 system-ui, sans-serif; letter-spacing: 0.02em; }
+.frame .app { width: 390px; height: 780px; overflow: hidden auto; border-radius: 38px; border: 9px solid #050505; box-shadow: 0 28px 70px -20px rgb(0 0 0 / 0.55); scrollbar-width: none; }
+.frame .app::-webkit-scrollbar { display: none; }
+.frame .main { padding: 18px 16px 40px; }
+.frame .compare-bar { bottom: 12px; }
+
+/* loading screen showcase */
+.load-stack { display: grid; gap: 22px; }
+.load-card { display: grid; gap: 14px; justify-items: center; text-align: center; padding: 24px 18px; }
+.load-card h2 { font-size: var(--step-1); }
+.load-card p { color: var(--muted); font-size: var(--step--1); }

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="66 69 400 400">
+  <style>
+    .fig { stroke: #000; fill: none; }
+    .head { fill: #000; }
+    @media (prefers-color-scheme: dark) { .fig { stroke: #fff; } .head { fill: #fff; } }
+  </style>
+  <g class="fig" transform="translate(6 0)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M262 158 L256 286"/>
+    <path d="M256 286 L262 368 L266 448 L302 450"/>
+    <path d="M256 286 L220 364 L172 298 L164 278"/>
+    <path d="M260 188 L214 236 L180 290"/>
+    <path d="M260 188 L312 222 L356 194"/>
+  </g>
+  <circle class="head" cx="274" cy="112" r="40"/>
+</svg>

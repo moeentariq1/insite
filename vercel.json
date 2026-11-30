@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "disconnect-inactive": {
+      "schedule": "0 4 * * *",
+      "path": "/api/cron/disconnect-inactive",
+      "requestMethod": "GET"
+    }
+  }
+}
