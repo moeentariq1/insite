@@ -21,7 +21,8 @@ export interface Place {
   /** Share of all runs counted, 0..1. */
   share: number;
   distM: number;
-  moving: number;
+  /** Seconds, following the Time setting (elapsed or moving). */
+  time: number;
 }
 
 /** Town tiles are this many degrees square. Must match the build script for public/places/t. */
@@ -68,10 +69,10 @@ export function summarisePlaces(runs: readonly Run[], rows: readonly TownRow[]):
     const town = run.start ? nearestTown(run.start, rows) : null;
     const kind: Place['kind'] = town ? 'town' : run.start ? 'away' : 'no-gps';
     const key = town?.key ?? (kind === 'away' ? AWAY_KEY : NO_GPS_KEY);
-    const place = byKey.get(key) ?? { key, town, kind, runs: 0, share: 0, distM: 0, moving: 0 };
+    const place = byKey.get(key) ?? { key, town, kind, runs: 0, share: 0, distM: 0, time: 0 };
     place.runs += 1;
     place.distM += run.distM;
-    place.moving += run.moving;
+    place.time += run.elapsed; // in a moving-time dataset, elapsed already holds the moving time
     byKey.set(key, place);
   }
   const total = runs.length;

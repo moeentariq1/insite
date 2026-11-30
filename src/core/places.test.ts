@@ -30,7 +30,7 @@ describe('summarisePlaces', () => {
       run('d', null), run('e', [55, 3]),
     ], ROWS);
     expect(places.map(p => p.town?.name ?? p.key)).toEqual(['Guildford', 'Godalming', AWAY_KEY, NO_GPS_KEY]);
-    expect(places[0]).toMatchObject({ runs: 2, share: 0.4, distM: 15000, moving: 4500 });
+    expect(places[0]).toMatchObject({ runs: 2, share: 0.4, distM: 15000, time: 4500 });
   });
 });
 

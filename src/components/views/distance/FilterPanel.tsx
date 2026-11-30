@@ -38,7 +38,9 @@ export function FilterPanel({ id, open, ds, dist, filters, onChange, timing, onT
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch });
   const months = useMemo(() => monthOptions(ds), [ds]);
   const hasWeather = ds.runs.some(r => r.tempC !== null);
-  const routeOptions = [{ value: ANY_ROUTE, label: 'Any route' }, ...ds.routes.map(r => ({ value: r.key, label: r.name, hint: `${r.runCount} runs` }))];
+  // Only routes long enough to hold this distance (or come just short of it) are offered.
+  const longEnough = useMemo(() => new Set(ds.runs.filter(r => r.distM >= dist.near[0]).map(r => ds.routeOf.get(r.id))), [ds, dist]);
+  const routeOptions = [{ value: ANY_ROUTE, label: 'Any route' }, ...ds.routes.filter(r => longEnough.has(r.key)).map(r => ({ value: r.key, label: r.name, hint: `${r.runCount} runs` }))];
 
   return (
     <section id={id} className="panel filter-panel" data-open={open || undefined} aria-label="Filters">
@@ -69,7 +71,7 @@ export function FilterPanel({ id, open, ds, dist, filters, onChange, timing, onT
         <Segmented<RunType> label="Type" value={filters.type} options={[['all', 'All'], ['race', 'Races'], ['long', 'Long runs']]} onChange={type => set({ type })} />
         <p className="field-hint">Races: runs marked as a race on Strava or on a run&apos;s page here. Long runs: at least one and a half times your usual run over the last 8 weeks.</p>
       </div>
-      {ds.routes.length > 0 && (
+      {routeOptions.length > 1 && (
         <div className="field">
           <Listbox label="Same route" options={routeOptions} value={filters.route ?? ANY_ROUTE} onChange={v => set({ route: v === ANY_ROUTE ? null : v })} />
           <p className="field-hint">Only runs on one route, so the hills and turns match. Runs that start within 150 m of each other and are within 5% of the same length count as one route.</p>

@@ -1,6 +1,6 @@
 # Insite
 
-Your running times, lined up. Every 5k you have run, ranked. Bests at 1k, 5k, 10k and the half,
+Every PB attempt, lined up. Bests from 1k to the marathon, or any distance you type,
 how they have moved over time, and any two runs side by side, km by km.
 
 Phone-first, with a real desktop layout. Built with Next.js 16 and the Strava API.

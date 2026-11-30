@@ -41,8 +41,8 @@ export function WelcomeView() {
     <main className="welcome" id="main">
       <div className="welcome-inner">
         <p className="wordmark wordmark-static"><StretchMark />Insite</p>
-        <h1>Every 5k you have run, lined up.</h1>
-        <p className="lede">Your bests at 1k, 5k, 10k and the half, every attempt ranked, and any two runs side by side, km by km.</p>
+        <h1>Every PB attempt, lined up.</h1>
+        <p className="lede">Your bests from 1k to the marathon, or any distance you type, every attempt ranked, and any two runs side by side, km by km.</p>
         <div className="welcome-runner" aria-hidden="true"><Runner speed={0.6} showFrames={false} /></div>
 
         {lastDelete && <DeleteNotice outcome={lastDelete} />}

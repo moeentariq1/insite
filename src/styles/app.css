@@ -203,6 +203,9 @@ html, body { min-height: 100%; }
 
 /* ---------- phones: tighter boxes ---------- */
 @container app (max-width: 599px) {
+  /* Places period: four choices fit the width instead of clipping "All time". */
+  .places-period .seg { display: grid; width: 100%; }
+  .places-period .seg button { padding: 0 6px; font-size: 0.85rem; }
   .panel { padding: 14px; }
   .filter-panel { padding: 4px 14px 8px; }
   .btn { padding: 0 12px; }

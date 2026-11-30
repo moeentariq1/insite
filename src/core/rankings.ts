@@ -77,8 +77,9 @@ export interface BestSummary {
   attempts: number;
 }
 
-export function bestSummary(ds: Dataset, dist: Distance): BestSummary | null {
-  const points = progression(ds, dist);
+/** With filters, the best among the runs those filters keep (the Bests page hero); without, all runs. */
+export function bestSummary(ds: Dataset, dist: Distance, filters?: Filters): BestSummary | null {
+  const points = progression(ds, dist, filters);
   const bests = points.filter(x => x.isBest);
   const cur = bests[bests.length - 1];
   if (!cur) return null;

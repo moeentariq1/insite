@@ -62,12 +62,12 @@ export function fmtPace(secPerKm: number, units: Units): string {
 
 export function fmtDate(d: Date, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }): string {
   // en-GB writes September as "Sept"; every other month is three letters.
-  return d.toLocaleDateString('en-GB', opts).replace('Sept', 'Sep');
+  return d.toLocaleDateString('en-GB', opts).replace(/\bSept\b/, 'Sep');
 }
 
 /** "Thu 3 Dec" */
 export function fmtDay(d: Date): string {
-  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace('Sept', 'Sep');
+  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\bSept\b/, 'Sep');
 }
 
 export function fmtClock(d: Date): string {

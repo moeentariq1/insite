@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-export const alt = 'Insite: every 5k you have run, ranked, with any two runs compared km by km';
+export const alt = 'Insite: every PB attempt, lined up, from 1k to the marathon, with any two runs compared km by km';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -35,8 +35,8 @@ export default function OpengraphImage() {
             </svg>
             Insite
           </div>
-          <div style={{ display: 'flex', fontSize: 72, lineHeight: 1.02 }}>Every 5k you have run, lined up.</div>
-          <div style={{ display: 'flex', fontSize: 28, color: '#3d3d3b', lineHeight: 1.3 }}>Bests ranked. Any two runs compared km by km.</div>
+          <div style={{ display: 'flex', fontSize: 72, lineHeight: 1.02 }}>Every PB attempt, lined up.</div>
+          <div style={{ display: 'flex', fontSize: 28, color: '#3d3d3b', lineHeight: 1.3 }}>Bests from 1k to the marathon, ranked. Any two runs compared km by km.</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 18, marginLeft: 'auto', width: 460 }}>
           {ROWS.map(([rank, time, gap]) => (

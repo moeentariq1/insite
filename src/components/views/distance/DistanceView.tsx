@@ -38,7 +38,7 @@ export function DistanceView() {
   const filters = useMemo(() => parseFilters(new URLSearchParams(query)), [query]);
   const list = useMemo(() => ranked(ds, dist, filters, { heat }), [ds, dist, filters, heat]);
   const points = useMemo(() => progression(ds, dist, filters), [ds, dist, filters]);
-  const summary = useMemo(() => bestSummary(ds, dist), [ds, dist]);
+  const summary = useMemo(() => bestSummary(ds, dist, filters), [ds, dist, filters]);
   const period = useMemo(() => periodCompare(ds, dist), [ds, dist]);
   const hasWeather = ds.runs.some(r => r.tempC !== null);
 

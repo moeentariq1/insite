@@ -42,6 +42,8 @@ export function CompareView() {
   const bParam = params.b.startsWith('best-') ? params.b : b.id;
   const bId = b.id;
   const aId = a.id;
+  const fiveK = distanceByKey('5k');
+  const bestFiveKId = fiveK ? bestSummary(ds, fiveK)?.run.id : undefined;
 
   return (
     <div className="view-in compare">
@@ -52,7 +54,7 @@ export function CompareView() {
           pickA: id => router.push(`/c/${id}/${bParam}${bParam === bId ? keepDist : ''}`),
           pickB: id => router.push(`/c/${aId}/${id}${keepDist}`),
           swap: () => router.push(`/c/${bId}/${aId}${keepDist}`),
-          bestFiveK: () => router.push(`/c/${aId}/best-5k`),
+          bestFiveK: bestFiveKId && bestFiveKId !== aId && bestFiveKId !== bId ? () => router.push(`/c/${aId}/best-5k`) : undefined,
           lastSimilar: id => router.push(`/c/${aId}/${id}`),
         }}
       />

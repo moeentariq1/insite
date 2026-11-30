@@ -7,7 +7,7 @@ import { latestContext } from './latest';
 import { defaultFilters, applyFilters } from './filters';
 import { trackFromStreams, movingTrackFromStreams, bestWindow, gpsSuspect } from './track';
 import { compareRuns } from './compare';
-import { fmtTime, fmtGap, fmtSecs, fmtStretch, ordinal } from './format';
+import { fmtTime, fmtGap, fmtSecs, fmtStretch, ordinal, fmtDate } from './format';
 import { customDistance } from './distances';
 import type { Run } from './types';
 
@@ -123,6 +123,13 @@ describe('sample runner', () => {
     expect(tunnel({ ...defaultFilters(), showHidden: true })).toBe(true);
   });
 
+  it('gives the Bests hero the best of the filtered runs', () => {
+    const all = bestSummary(ds, fiveK)!;
+    const old = bestSummary(ds, fiveK, { ...defaultFilters(), type: 'race' });
+    expect(old === null || old.time >= all.time).toBe(true);
+    expect(bestSummary(ds, fiveK, defaultFilters())?.time).toBe(all.time);
+  });
+
   it('finds 10k efforts and the marked race', () => {
     const races = ranked(ds, tenK, { ...defaultFilters(), type: 'race' });
     expect(races.rows.map(r => r.run.name)).toEqual(['City 10K']);
@@ -146,6 +153,11 @@ describe('compare', () => {
 });
 
 describe('format', () => {
+  it('spells September in full and shortens only Sept', () => {
+    expect(fmtDate(new Date('2026-09-14T12:00:00'), { month: 'long', year: 'numeric' })).toBe('September 2026');
+    expect(fmtDate(new Date('2026-09-14T12:00:00'))).toBe('14 Sep');
+  });
+
   it('formats times, gaps and ordinals', () => {
     expect(fmtTime(1620)).toBe('27:00');
     expect(fmtTime(3650)).toBe('1:00:50');

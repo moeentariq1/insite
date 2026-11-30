@@ -21,7 +21,7 @@ export function PlaceRow({ place, label, showCountry, units, renamed, onRename }
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(label);
   const pct = Math.round(place.share * 100);
-  const pace = place.distM > 0 ? place.moving / (place.distM / 1000) : null;
+  const pace = place.distM > 0 ? place.time / (place.distM / 1000) : null;
   const note = place.kind === 'no-gps' ? 'Treadmill runs and runs entered by hand.'
     : place.kind === 'away' ? 'Over 40 km from any town in the list.'
     : renamed && place.town ? `Near ${place.town.name}` : null;
@@ -51,7 +51,7 @@ export function PlaceRow({ place, label, showCountry, units, renamed, onRename }
       </div>
       <div className="place-bar" aria-hidden="true"><i style={{ '--w': `${Math.max(pct, 1)}%` }} /></div>
       <p className="place-stats">
-        <b>{place.runs}</b> {place.runs === 1 ? 'run' : 'runs'} · <b>{fmtDist(place.distM, units)}</b> · {fmtHours(place.moving)}
+        <b>{place.runs}</b> {place.runs === 1 ? 'run' : 'runs'} · <b>{fmtDist(place.distM, units)}</b> · {fmtHours(place.time)}
         {pace !== null && <> · {fmtPace(pace, units)} average</>}
       </p>
       {(note || (place.kind === 'town' && !editing)) && (

@@ -19,7 +19,7 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: 'Insite: your running times, ranked', template: '%s · Insite' },
-  description: 'Every 5k you have run, ranked. Bests at 1k, 5k, 10k and the half, progression over time, and any two runs compared km by km.',
+  description: 'Every PB attempt, lined up. Bests from 1k to the marathon, or any distance you type, ranked, with progression over time and any two runs compared km by km.',
   openGraph: {
     title: 'Insite: your running times, ranked',
     description: 'Every attempt at a distance, ranked, and any two runs compared km by km.',
