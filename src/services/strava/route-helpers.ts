@@ -8,6 +8,7 @@ import { StravaAuthError } from './oauth';
 import { StravaApiError } from './api';
 import { ConnectionGone, forgetRevoked, freshAccessToken } from './access';
 import { currentConnection } from './current';
+import { budgetRetryAfterS, takeReads } from './read-budget';
 
 export type ApiErrorCode = 'not_configured' | 'signed_out' | 'removed' | 'rate_limited' | 'upstream' | 'not_found' | 'bad_request';
 
@@ -23,8 +24,9 @@ export function fromSameOrigin(request: Request, origin: string): boolean {
 /**
  * Runs `handler` with a fresh access token from the token store. A connection that is gone
  * answers 401 `removed`, so the client deletes its copy of the runs (Policy §7.4).
+ * `reads` is how many Strava reads the handler makes; they come out of this athlete's share first.
  */
-export async function withStravaToken(log: Logger, handler: (token: string) => Promise<unknown>): Promise<NextResponse> {
+export async function withStravaToken(log: Logger, reads: number, handler: (token: string) => Promise<unknown>): Promise<NextResponse> {
   const cfg = getStravaConfig();
   if (!cfg) return apiError('not_configured', 503);
   try {
@@ -33,6 +35,12 @@ export async function withStravaToken(log: Logger, handler: (token: string) => P
     // The cookie stays until the browser has wiped its runs and called /api/auth/disconnect,
     // so a lost response can't turn "removed" into a plain "signed out" that keeps the runs.
     if (current.kind === 'removed') return apiError('removed', 401);
+    const budget = await takeReads(cfg, current.session.athleteId, reads, log);
+    if (budget === 'missing') return apiError('removed', 401);
+    if (budget !== 'ok') {
+      log.warn('athlete read share used', { athleteId: current.session.athleteId, limit: budget });
+      return apiError('rate_limited', 429, { retryAfterS: budgetRetryAfterS(budget), own: true });
+    }
     try {
       const body = await handler(await freshAccessToken(cfg, current.conn, log));
       return NextResponse.json(body, { headers: { 'Cache-Control': 'private, no-store' } });

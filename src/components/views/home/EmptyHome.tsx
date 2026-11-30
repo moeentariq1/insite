@@ -22,11 +22,11 @@ export function EmptyHome() {
   if (sync.phase === 'signed_out' || sync.phase === 'rate_limited' || sync.phase === 'error') {
     return (
       <section className="panel empty" role="status">
-        <h1>{sync.phase === 'rate_limited' ? 'Strava is busy' : 'Your runs could not load'}</h1>
+        <h1>{sync.phase === 'rate_limited' ? (sync.own ? 'Update limit reached' : 'Strava is busy') : 'Your runs could not load'}</h1>
         <p>
           {sync.phase === 'signed_out' ? 'Strava signed you out. Reconnect in Settings to fetch your runs.'
             : sync.phase === 'rate_limited'
-              ? `Strava limits how often apps can ask for runs, and Insite has hit that limit for now. Nothing is wrong with your account. Try again ${sync.daily ? 'tomorrow' : 'in a few minutes'}, after ${fmtClock(new Date(sync.retryAt))}. If you leave this page open, your runs load by themselves.`
+              ? `${sync.own ? 'Each runner can fetch a set number of runs from Strava every 15 minutes and every day, and you have reached it for now.' : 'Strava limits how often apps can ask for runs, and Insite has hit that limit for now.'} Nothing is wrong with your account. Try again ${sync.daily ? 'tomorrow' : 'in a few minutes'}, after ${fmtClock(new Date(sync.retryAt))}. If you leave this page open, your runs load by themselves.`
             : sync.message}
         </p>
         {sync.phase === 'signed_out'

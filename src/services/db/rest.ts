@@ -57,6 +57,16 @@ export function dbDelete(db: DbConfig, table: string, query: Record<string, stri
   return request(db, 'DELETE', table, query, log, undefined, 'return=minimal').then(() => undefined);
 }
 
+/** Calls a Postgres function through PostgREST (`/rpc/<name>`) and validates its result. */
+export async function dbRpc<T>(db: DbConfig, fn: string, args: object, result: z.ZodType<T>, log: Logger): Promise<T> {
+  const parsed = result.safeParse(await request(db, 'POST', `rpc/${fn}`, {}, log, args));
+  if (!parsed.success) {
+    log.error('token store reply had an unexpected shape', { fn });
+    throw new DbError('Unexpected reply from the token store');
+  }
+  return parsed.data;
+}
+
 function parseRows<T>(body: unknown, row: z.ZodType<T>, table: string, log: Logger): T[] {
   const parsed = z.array(row).safeParse(body);
   if (!parsed.success) {

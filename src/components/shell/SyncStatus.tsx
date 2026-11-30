@@ -38,7 +38,7 @@ export function SyncStatus({ compact }: { compact: boolean }) {
     case 'rate_limited':
       return (
         <div className="sync-status" role="status">
-          <span>{compact ? `Strava busy, try after ${fmtClock(new Date(sync.retryAt))}` : `Strava is busy. Try again ${sync.daily ? 'tomorrow' : 'in a few minutes'}, after ${fmtClock(new Date(sync.retryAt))}.`}</span>
+          <span>{compact ? `Paused until ${fmtClock(new Date(sync.retryAt))}` : `${sync.own ? 'Update limit reached' : 'Strava is busy'}. Try again ${sync.daily ? 'tomorrow' : 'in a few minutes'}, after ${fmtClock(new Date(sync.retryAt))}.`}</span>
         </div>
       );
     case 'signed_out':

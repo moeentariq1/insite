@@ -16,7 +16,7 @@ export type SyncState =
   | { phase: 'syncing'; done: number; total: number }
   | { phase: 'signed_out' }
   /** daily: Strava's day limit is used up, so the wait runs to the next day rather than minutes. */
-  | { phase: 'rate_limited'; retryAt: number; remaining: number; daily: boolean }
+  | { phase: 'rate_limited'; retryAt: number; remaining: number; daily: boolean; own: boolean }
   | { phase: 'error'; message: string };
 
 type Phase = 'booting' | 'welcome' | 'ready';
@@ -72,7 +72,7 @@ function toSyncState(r: SyncResult): SyncState {
   switch (r.kind) {
     case 'done': return { phase: 'idle', tracksLeft: r.tracksLeft };
     case 'signed_out': case 'removed': return { phase: 'signed_out' };
-    case 'rate_limited': return { phase: 'rate_limited', retryAt: r.retryAt, remaining: r.remaining, daily: r.retryAt - Date.now() > DAILY_WAIT_MS };
+    case 'rate_limited': return { phase: 'rate_limited', retryAt: r.retryAt, remaining: r.remaining, daily: r.retryAt - Date.now() > DAILY_WAIT_MS, own: r.own };
     case 'error': return { phase: 'error', message: r.message };
   }
 }

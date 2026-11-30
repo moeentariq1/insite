@@ -9,5 +9,6 @@ const ACTIVITY_ID = /^\d{1,20}$/;
 export const GET = logged('strava-track', async (log, _request: NextRequest, ctx: RouteContext<'/api/strava/activities/[id]/track'>) => {
   const { id } = await ctx.params;
   if (!ACTIVITY_ID.test(id)) return apiError('bad_request', 400);
-  return withStravaToken(log, token => fetchTrack(token, id, log));
+  // Two reads: the streams and the activity (for Strava's best efforts and stopped time).
+  return withStravaToken(log, 2, token => fetchTrack(token, id, log));
 });

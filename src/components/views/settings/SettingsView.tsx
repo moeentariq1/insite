@@ -6,10 +6,10 @@ import { DISTANCES } from '@/core/distances';
 import { fmtDate } from '@/core/format';
 import type { Units } from '@/core/types';
 import { Segmented, Switch } from '@/components/ui/Controls';
-import Link from 'next/link';
 import { ConnectWithTerms } from '@/components/views/welcome/ConnectWithTerms';
 import { INACTIVE_DAYS } from '@/core/legal';
 import { SignOutButton } from '@/components/shell/SignOut';
+import { ConnectedRunners } from '@/components/views/admin/ConnectedRunners';
 import { TIMING_HINT, TimingControl } from '@/components/ui/TimingControl';
 
 type Theme = 'system' | 'light' | 'dark';
@@ -103,9 +103,8 @@ export function SettingsView() {
 
       {admin && (
         <section className="section panel" aria-labelledby="owner-h">
-          <h2 id="owner-h" className="panel-title">Owner</h2>
-          <p className="muted">See who is connected and free a place.</p>
-          <div className="btn-row" style={{ marginTop: 14 }}><Link className="btn" href="/admin">Connected runners</Link></div>
+          <h2 id="owner-h" className="panel-title">Connected runners</h2>
+          <ConnectedRunners />
         </section>
       )}
 

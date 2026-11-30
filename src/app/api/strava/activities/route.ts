@@ -15,5 +15,5 @@ export const GET = logged('strava-activities', async (log, request: NextRequest)
   const parsed = querySchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
   if (!parsed.success) return apiError('bad_request', 400);
   const { page, after } = parsed.data;
-  return withStravaToken(log, token => fetchActivitiesPage(token, page, after ?? null, log));
+  return withStravaToken(log, 1, token => fetchActivitiesPage(token, page, after ?? null, log));
 });

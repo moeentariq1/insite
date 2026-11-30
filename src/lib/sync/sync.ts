@@ -10,24 +10,26 @@ const TRACK_CONCURRENCY = 2;
 /**
  * Strava's rate limit is per app, shared by every runner. A long history is fetched in batches
  * so one new runner can't use it all; the next batch goes on the next periodic sync.
- * Each run costs two requests (streams and best efforts): 40 runs keeps a sync at 80 of the
- * 100 reads Strava allows per 15 minutes.
+ * Each run costs two requests (streams and best efforts): 20 runs keeps a sync at 41 reads,
+ * inside each runner's share of 50 per 15 minutes (src/services/strava/read-budget.ts).
  */
-export const TRACKS_PER_SYNC = 40;
+export const TRACKS_PER_SYNC = 20;
 const LAST_FULL_LIST = 'lastFullListAt';
 const LAST_SYNC = 'lastSyncAt';
 /**
- * Opening or reloading Insite checks Strava at most this often; the refresh button always checks.
- * Strava's limit is shared by every runner, so one runner reloading must not use it up.
+ * Opening or reloading Insite checks Strava at most this often, and the refresh button at most
+ * once a minute. Strava's limit is shared by every runner; the server also caps each runner's share.
  */
 export const MIN_SYNC_GAP_MS = 5 * 60_000;
+export const MIN_MANUAL_GAP_MS = 60_000;
 
 export type SyncResult =
   | { kind: 'done'; added: number; tracksLeft: number }
   | { kind: 'signed_out' }
   /** The connection was removed (owner, inactivity or revoked on Strava): delete the local copy. */
   | { kind: 'removed' }
-  | { kind: 'rate_limited'; retryAt: number; remaining: number }
+  /** own: this runner's share is used up, not Strava's limit for the whole app. */
+  | { kind: 'rate_limited'; retryAt: number; remaining: number; own: boolean }
   | { kind: 'error'; message: string };
 
 export interface SyncProgress { done: number; total: number }
@@ -41,7 +43,7 @@ class SyncStop extends Error {
 class Cancelled extends Error {}
 class GoneOnStrava extends Error {}
 
-const errorSchema = z.object({ error: z.string(), retryAfterS: z.number().nullish() });
+const errorSchema = z.object({ error: z.string(), retryAfterS: z.number().nullish(), own: z.boolean().optional() });
 
 async function getJson<T>(url: string, schema: z.ZodType<T>): Promise<T> {
   let res: Response;
@@ -57,7 +59,7 @@ async function getJson<T>(url: string, schema: z.ZodType<T>): Promise<T> {
     if (res.status === 404) throw new GoneOnStrava();
     if (res.status === 429) {
       const wait = (err.success ? err.data.retryAfterS : null) ?? 900;
-      throw new SyncStop({ kind: 'rate_limited', retryAt: Date.now() + wait * 1000, remaining: 0 });
+      throw new SyncStop({ kind: 'rate_limited', retryAt: Date.now() + wait * 1000, remaining: 0, own: err.success && err.data.own === true });
     }
     throw new SyncStop({ kind: 'error', message: 'Strava did not answer. Try again in a minute.' });
   }
@@ -167,7 +169,8 @@ export async function syncWithStrava(onProgress: (p: SyncProgress) => void, canc
     await purgeExpired(now);
     const last = await getMeta(LAST_SYNC);
     // A clock set back (last in the future) never blocks a check.
-    if (!force && last !== null && now >= last && now - last < MIN_SYNC_GAP_MS) {
+    const gap = force ? MIN_MANUAL_GAP_MS : MIN_SYNC_GAP_MS;
+    if (last !== null && now >= last && now - last < gap) {
       return { kind: 'done', added: 0, tracksLeft: (await tracksToFetch(now)).length };
     }
     await setMeta(LAST_SYNC, now);
