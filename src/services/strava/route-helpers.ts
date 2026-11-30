@@ -38,8 +38,9 @@ export async function withStravaToken(log: Logger, reads: number, handler: (toke
     const budget = await takeReads(cfg, current.session.athleteId, reads, log);
     if (budget === 'missing') return apiError('removed', 401);
     if (budget !== 'ok') {
-      log.warn('athlete read share used', { athleteId: current.session.athleteId, limit: budget });
-      return apiError('rate_limited', 429, { retryAfterS: budgetRetryAfterS(budget), own: true });
+      const own = budget === 'window' || budget === 'day';
+      log.warn(own ? 'athlete read share used' : 'app read ceiling reached', { athleteId: current.session.athleteId, limit: budget });
+      return apiError('rate_limited', 429, { retryAfterS: budgetRetryAfterS(budget), own });
     }
     try {
       const body = await handler(await freshAccessToken(cfg, current.conn, log));

@@ -79,10 +79,19 @@ runner's own edits (hidden runs, race marks, confirmed fast stretches, units) an
 
 ## Sharing the rate limit
 
-Strava's rate limit is per app, so every runner shares it. Tracks (one request per run) are
-fetched newest first in batches of 80 per sync (`TRACKS_PER_SYNC` in `src/lib/sync/sync.ts`);
-the rest follow on the next sync, which runs every 15 minutes while the app is open. A 429
-pauses syncing until the window resets, and a daily-limit 429 waits until midnight UTC.
+Strava's rate limit is per app (100 reads per 15 minutes, 1,000 a day), so every runner shares it.
+
+- **Batches.** Each run costs two reads (streams and the activity, for Strava's best efforts and
+  stopped time). Runs are fetched newest first, 20 per sync (`TRACKS_PER_SYNC` in
+  `src/lib/sync/sync.ts`); the rest follow on later syncs.
+- **How often.** Opening or reloading checks Strava at most every 5 minutes, the refresh button at
+  most once a minute, and an open tab every 15 minutes (`MIN_SYNC_GAP_MS`, `MIN_MANUAL_GAP_MS`).
+- **Server-side limits.** Every Strava route takes its reads from a budget in Postgres first
+  (`take_strava_reads`, `src/services/strava/read-budget.ts`): 50 per 15 minutes and 250 a day per
+  athlete, and 90 and 900 for the whole app, so Insite answers "busy" before Strava does. Windows
+  follow Strava's (quarter hours, UTC days).
+- **When limited.** A 429 pauses syncing until the window resets, or midnight UTC for a daily limit.
+  The runner sees whether it is their own share or the app as a whole.
 
 ## Security and failure modes
 
