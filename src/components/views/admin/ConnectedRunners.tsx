@@ -57,7 +57,7 @@ export function ConnectedRunners() {
         <>
           <p className="muted">
             {load.data.connections.length} connected. Anyone who hasn&apos;t opened Insite for {INACTIVE_DAYS} days is disconnected
-            every night. Strava&apos;s limit for this app is on <a href={STRAVA_API_SETTINGS} target="_blank" rel="noopener noreferrer">your API settings</a>.
+            every night. Strava&apos;s limit for this app is on <a className="link" href={STRAVA_API_SETTINGS} target="_blank" rel="noopener noreferrer">your API settings</a>.
           </p>
           {message && <div className="notice good" role="status"><p>{message}</p></div>}
           <ul className="admin-list">
@@ -68,7 +68,7 @@ export function ConnectedRunners() {
                 <li key={c.athleteId} className="admin-row">
                   <div>
                     <p className="admin-who">
-                      <a href={`${STRAVA_ATHLETE_URL}${c.athleteId}`} target="_blank" rel="noopener noreferrer">Athlete {c.athleteId}</a>
+                      <a className="link" href={`${STRAVA_ATHLETE_URL}${c.athleteId}`} target="_blank" rel="noopener noreferrer">Athlete {c.athleteId}</a>
                       {you && <span className="admin-you">You</span>}
                     </p>
                     <p className="muted small">Last opened {ago(seen, load.at)} ({fmtDate(seen)}) · connected {fmtDate(new Date(c.connectedAt))}</p>
