@@ -23,7 +23,7 @@ export function PlaceRow({ place, label, showCountry, units, renamed, onRename }
   const pct = Math.round(place.share * 100);
   const pace = place.distM > 0 ? place.time / (place.distM / 1000) : null;
   const note = place.kind === 'no-gps' ? 'Treadmill runs and runs entered by hand.'
-    : place.kind === 'away' ? 'Over 40 km from any town in the list.'
+    : place.kind === 'away' ? 'Over 40 km from any city or town in the list.'
     : renamed && place.town ? `Near ${place.town.name}` : null;
 
   const save = () => {

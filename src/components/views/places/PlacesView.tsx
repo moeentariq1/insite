@@ -32,17 +32,17 @@ export function PlacesView() {
   return (
     <div className="view-in places">
       <h1 className="page-title">Places</h1>
-      <p className="muted">Where your runs start, matched to the nearest town on this device. Your location is never sent anywhere.</p>
+      <p className="muted">Where your runs start, matched to the nearest city or town on this device. Your location is never sent anywhere.</p>
       <div className="places-period">
         <Segmented<Period> label="Period" value={period} options={PERIOD_CHOICES.map(p => [p, PERIOD_LABELS[p]] as const)} onChange={setPeriod} />
       </div>
 
       {state.status === 'loading' && (
-        <div className="skel" style={{ height: 220 }} role="status" aria-label="Finding towns"><div className="bone big" /><div className="bone" /><div className="bone" /></div>
+        <div className="skel" style={{ height: 220 }} role="status" aria-label="Finding cities and towns"><div className="bone big" /><div className="bone" /><div className="bone" /></div>
       )}
       {state.status === 'error' && (
         <div className="panel empty">
-          <h2>Could not load town names</h2>
+          <h2>Could not load city and town names</h2>
           <p>Check your connection and try again.</p>
           <button type="button" className="btn" onClick={retry}>Try again</button>
         </div>
@@ -71,7 +71,7 @@ export function PlacesView() {
             ))}
           </ol>
           <p className="chart-note">
-            Hidden runs are left out. Town names from <a className="link" href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> (CC BY 4.0), towns of 15,000 people or more.
+            Hidden runs are left out. City and town names from <a className="link" href="https://www.geonames.org/" target="_blank" rel="noreferrer">GeoNames</a> (CC BY 4.0), cities and towns of 15,000 people or more.
           </p>
         </>
       )}

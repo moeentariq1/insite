@@ -55,7 +55,7 @@ export function WelcomeView() {
           </button>
         </div>
         <p className="welcome-alt">
-          The demo is Moeen&apos;s real runs, from his own Strava export. Start points are cut to the nearest town. No sign-in needed.{' '}
+          The demo is Moeen&apos;s real runs, from his own Strava export. Start points are cut to the nearest city or town. No sign-in needed.{' '}
           <button type="button" className="link-btn" onClick={startSample}>Or try a made-up runner</button>
         </p>
         {demo === 'failed' && <div className="notice" role="alert"><p>The demo could not open. Try again in a moment, or try the made-up runner.</p></div>}
@@ -65,7 +65,7 @@ export function WelcomeView() {
           <ul>
             <li><b>What:</b> for each run, its name, date, distance, moving and elapsed time, start point, temperature if recorded, whether you marked it a race, distance over time with when you were stopped, and Strava&apos;s own best efforts. Runs only; rides and walks are skipped. Your first name, to greet you.</li>
             <li><b>How:</b> read from Strava with your permission, through Strava&apos;s official sign-in. We never see your password.</li>
-            <li><b>Where:</b> your runs are kept only in this browser. Each run is fetched again within 7 days or deleted. Nobody else can see your runs. Start points are used to group routes and to name the nearest town, on your device.</li>
+            <li><b>Where:</b> your runs are kept only in this browser. Each run is fetched again within 7 days or deleted. Nobody else can see your runs. Start points are used to group routes and to name the nearest city or town, on your device.</li>
             <li><b>On our server:</b> your Strava athlete number and sign-in keys, encrypted, with the dates you connected and last opened Insite. No runs, no name.</li>
             <li><b>Stopping:</b> Settings, then Disconnect, removes our access and deletes everything at once. If you don&apos;t open Insite for {INACTIVE_DAYS} days, it disconnects you and deletes the keys; connect again any time. You can also revoke access on Strava under Settings, My Apps.</li>
           </ul>

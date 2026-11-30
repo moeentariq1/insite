@@ -30,7 +30,7 @@ export default function PrivacyPage() {
           <li>Request logs, kept by our host Vercel for a short time, record your athlete number with each request, never your name or runs.</li>
           <li>A log records when each athlete number connected and was disconnected, and how. Entries are deleted after one year.</li>
           <li>There are no analytics and no tracking. Nobody else can see your runs, including the person who runs this site. That person can see the list of connected athlete numbers and dates, and nothing else.</li>
-          <li>Place names are worked out in this browser: each run&apos;s start point is matched to the nearest town in a list served by this site. Your coordinates are never sent anywhere; only which 10-degree map square to load is requested, from this site. Names you give places stay in this browser.</li>
+          <li>Place names are worked out in this browser: each run&apos;s start point is matched to the nearest city or town in a list served by this site. Your coordinates are never sent anywhere; only which 10-degree map square to load is requested, from this site. Names you give places stay in this browser.</li>
           <li>Your runs are never used to train or feed any AI model.</li>
         </ul>
 

@@ -89,7 +89,7 @@ export function SettingsView() {
         ) : mode === 'demo' ? (
           <p className="muted">
             You are looking at Moeen&apos;s real runs, from his own Strava export{demoExportedAt ? ` on ${fmtDate(new Date(`${demoExportedAt}T12:00:00`), { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}.
-            Start points are cut to the nearest town. Bests are worked out from the GPS files, so they can be a few seconds off
+            Start points are cut to the nearest city or town. Bests are worked out from the GPS files, so they can be a few seconds off
             Strava&apos;s own. {configured ? 'Connect Strava to see your own runs.' : ''}
           </p>
         ) : (
