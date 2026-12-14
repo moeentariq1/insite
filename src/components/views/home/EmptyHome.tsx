@@ -2,6 +2,7 @@
 import { fmtClock } from '@/core/format';
 import Link from 'next/link';
 import { useData } from '@/lib/data/DataProvider';
+import { nextMinute } from '@/components/shell/SyncStatus';
 import { Runner } from '@/components/motion/Runner';
 import { Leds } from '@/components/motion/Lights';
 
@@ -39,6 +40,7 @@ export function EmptyHome() {
     <section className="panel empty">
       <h1>No runs yet</h1>
       <p>Nothing on Strava counts as a run yet. Rides and walks are left out. Record a run and it shows up here.</p>
+      {sync.phase === 'idle' && sync.nextCheckAt && <p className="muted" role="status">Strava can be checked again after {nextMinute(sync.nextCheckAt)}.</p>}
       <button type="button" className="btn" onClick={resync}>Check again</button>
     </section>
   );

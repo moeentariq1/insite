@@ -1,5 +1,5 @@
-// Insite's own limits on Strava reads, under Strava's limit for the whole app (100 per 15 minutes,
-// 1,000 a day, headers checked 2026-12-01): a share per athlete, so one runner or a script can't use
+// Insite's own limits on Strava reads, under Strava's limit for the whole app (200 per 15 minutes,
+// 2,000 a day since the 10-athlete upgrade, seen on the API settings page 2026-12-01): a share per athlete, so one runner or a script can't use
 // it all, and an app-wide ceiling, so several runners at once get Insite's "busy" rather than Strava's.
 import 'server-only';
 import { z } from 'zod';
@@ -9,10 +9,10 @@ import type { StravaConfig } from './config';
 
 /** One sync is 1 list read plus 2 reads for each of 20 runs, so it fits in one window. */
 export const READS_PER_WINDOW = 50;
-/** Low enough that three accounts can't use up the app's day. */
+/** Low enough that seven accounts can't use up the app's day. */
 export const READS_PER_DAY = 250;
-export const APP_READS_PER_WINDOW = 90;
-export const APP_READS_PER_DAY = 900;
+export const APP_READS_PER_WINDOW = 180;
+export const APP_READS_PER_DAY = 1800;
 
 const FIFTEEN_MIN_S = 15 * 60;
 const outcomeSchema = z.enum(['ok', 'window', 'day', 'app_window', 'app_day', 'missing']);

@@ -79,16 +79,20 @@ runner's own edits (hidden runs, race marks, confirmed fast stretches, units) an
 
 ## Sharing the rate limit
 
-Strava's rate limit is per app (100 reads per 15 minutes, 1,000 a day), so every runner shares it.
+Strava's rate limit is per app (200 reads per 15 minutes, 2,000 a day at the 10-athlete tier), so every runner shares it.
 
 - **Batches.** Each run costs two reads (streams and the activity, for Strava's best efforts and
   stopped time). Runs are fetched newest first, 20 per sync (`TRACKS_PER_SYNC` in
   `src/lib/sync/sync.ts`); the rest follow on later syncs.
 - **How often.** Opening or reloading checks Strava at most every 5 minutes, the refresh button at
   most once a minute, and an open tab every 15 minutes (`MIN_SYNC_GAP_MS`, `MIN_MANUAL_GAP_MS`).
+  A refresh pressed sooner says when the next check can go instead of asking Strava.
+- **Look-back.** A quick check asks for runs starting up to 30 days before the newest one kept
+  (`RECHECK_BACK_S`), so a manual entry or a late watch upload with an earlier date still appears.
+  The full list is read once a day, which also catches deletions.
 - **Server-side limits.** Every Strava route takes its reads from a budget in Postgres first
   (`take_strava_reads`, `src/services/strava/read-budget.ts`): 50 per 15 minutes and 250 a day per
-  athlete, and 90 and 900 for the whole app, so Insite answers "busy" before Strava does. Windows
+  athlete, and 180 and 1,800 for the whole app, so Insite answers "busy" before Strava does. Windows
   follow Strava's (quarter hours, UTC days).
 - **When limited.** A 429 pauses syncing until the window resets, or midnight UTC for a daily limit.
   The runner sees whether it is their own share or the app as a whole.

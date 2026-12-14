@@ -1,5 +1,5 @@
 'use client';
-// Two runs side by side: run pickers, plain-English headline, racing lights, gap chart, km splits.
+// Two runs side by side: run pickers, plain-English headline, racing lights, gap chart, km splits with a bracket.
 // Used by the Compare page and inline on the Bests page; the caller decides what picking a run does.
 import { useDataset } from '@/lib/data/DataProvider';
 import { isInsideLonger } from '@/core/distances';
@@ -12,7 +12,7 @@ import type { Distance, Run } from '@/core/types';
 import { GapChart } from '@/components/charts/GapChart';
 import { Listbox } from '@/components/ui/Listbox';
 import { Icon } from '@/components/ui/Icon';
-import { SplitTable } from './SplitTable';
+import { KmStretch } from './KmStretch';
 
 export interface PairActions {
   pickA(id: string): void;
@@ -66,22 +66,28 @@ export function ComparePair({ a, b, dist, actions, headingLevel }: Props) {
   const optionsWithout = (skip: string) => pool.filter(r => r.id !== skip)
     .map(r => ({ value: r.id, label: `${fmtDay(r.date)} · ${fmtDist(r.distM, units)}`, hint: fmtTime(r.elapsed) }));
   const similar = similarTo(ds, a);
+  const bestFiveK = !dist ? actions.bestFiveK : undefined;
+  const similarId = similar && similar.id !== b.id ? similar.id : null;
+  const lastSimilar = similarId && actions.lastSimilar ? () => actions.lastSimilar?.(similarId) : undefined;
   const Head = headingLevel === 1 ? 'h1' : 'h2';
   const Sub = headingLevel === 1 ? 'h2' : 'h3';
 
   return (
     <>
+      {/* Stays at the top while the comparison scrolls, so either run can be changed from anywhere in it. */}
       <div className="run-picks">
-        <div className="run-pick a"><Listbox label="Yellow run" value={a.id} options={optionsWithout(b.id)} onChange={actions.pickA} /></div>
-        <div className="run-pick b"><Listbox label="Blue run" value={b.id} options={optionsWithout(a.id)} onChange={actions.pickB} /></div>
-        <div className="btn-row run-pick-actions">
-          <button type="button" className="btn btn-quiet" onClick={actions.swap}><Icon name="swap" size={18} /> Swap</button>
-          {!dist && actions.bestFiveK && <button type="button" className="btn btn-quiet" onClick={actions.bestFiveK}>Blue: best 5k</button>}
-          {similar && similar.id !== b.id && actions.lastSimilar && (
-            <button type="button" className="btn btn-quiet" onClick={() => actions.lastSimilar?.(similar.id)}>Blue: last similar</button>
-          )}
-        </div>
+        <div className="run-pick a"><Listbox label="Yellow run" hideLabel value={a.id} options={optionsWithout(b.id)} onChange={actions.pickA} /></div>
+        <div className="run-pick b"><Listbox label="Blue run" hideLabel value={b.id} options={optionsWithout(a.id)} onChange={actions.pickB} /></div>
+        <button type="button" className="btn btn-quiet run-swap" onClick={actions.swap} aria-label="Swap yellow and blue">
+          <Icon name="swap" size={18} />
+        </button>
       </div>
+      {(bestFiveK || lastSimilar) && (
+        <div className="btn-row run-pick-actions">
+          {bestFiveK && <button type="button" className="btn btn-quiet" onClick={bestFiveK}>Blue: best 5k</button>}
+          {lastSimilar && <button type="button" className="btn btn-quiet" onClick={lastSimilar}>Blue: last similar</button>}
+        </div>
+      )}
       <Head className="cmp-head">{head}</Head>
       <p className="muted strong">{sub} Compared over {fmtDist(cmp.lenM, units, 2)}.</p>
       <p className="faint small">Yellow: {stretch(a, wa?.startM)}. Blue: {stretch(b, wb?.startM)}.</p>
@@ -91,10 +97,11 @@ export function ComparePair({ a, b, dist, actions, headingLevel }: Props) {
           <GapChart cmp={cmp} aTimes={aTimes} labelA={labelA} labelB={labelB} units={units} />
           <p className="chart-note">Drag along the chart to move the lights. Above the line, yellow was ahead.</p>
         </section>
-        <section aria-label="Km by km">
-          <div className="section-head"><Sub>Km by km</Sub></div>
-          <SplitTable rows={cmp.kmRows} labelA={labelA} labelB={labelB} />
-        </section>
+        <KmStretch
+          key={`${a.id}:${b.id}:${dist?.m ?? 'whole'}`}
+          trackA={a.track ?? []} trackB={b.track ?? []} originA={wa?.startM ?? 0} originB={wb?.startM ?? 0}
+          distM={dist?.m ?? null} fallbackRows={cmp.kmRows} labelA={labelA} labelB={labelB} units={units} heading={Sub}
+        />
       </div>
     </>
   );

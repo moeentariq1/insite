@@ -86,3 +86,14 @@ export function runsFromCache(activities: CachedActivity[], tracks: CachedTrack[
     routeName: null,
   }));
 }
+
+const hintKey = (name: string) => `insite.hint.${name}`;
+
+/** True once the runner has closed a one-time tip, so it never comes back on this device. */
+export function readHintClosed(name: string): boolean {
+  return safely(() => localStorage.getItem(hintKey(name)) === '1', false);
+}
+
+export function writeHintClosed(name: string): void {
+  safely(() => localStorage.setItem(hintKey(name), '1'), undefined);
+}

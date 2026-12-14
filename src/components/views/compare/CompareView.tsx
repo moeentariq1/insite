@@ -10,6 +10,9 @@ import type { Distance, Run } from '@/core/types';
 import { Icon } from '@/components/ui/Icon';
 import { ComparePair } from './ComparePair';
 
+/** Changing a run keeps the page where it is: the pickers stay in view, so there is nothing to scroll back to. */
+const STAY = { scroll: false } as const;
+
 function NotFound({ message }: { message: string }) {
   return (
     <div className="panel empty">
@@ -51,11 +54,11 @@ export function CompareView() {
       <ComparePair
         a={a} b={b} dist={dist} headingLevel={1}
         actions={{
-          pickA: id => router.push(`/c/${id}/${bParam}${bParam === bId ? keepDist : ''}`),
-          pickB: id => router.push(`/c/${aId}/${id}${keepDist}`),
-          swap: () => router.push(`/c/${bId}/${aId}${keepDist}`),
-          bestFiveK: bestFiveKId && bestFiveKId !== aId && bestFiveKId !== bId ? () => router.push(`/c/${aId}/best-5k`) : undefined,
-          lastSimilar: id => router.push(`/c/${aId}/${id}`),
+          pickA: id => router.push(`/c/${id}/${bParam}${bParam === bId ? keepDist : ''}`, STAY),
+          pickB: id => router.push(`/c/${aId}/${id}${keepDist}`, STAY),
+          swap: () => router.push(`/c/${bId}/${aId}${keepDist}`, STAY),
+          bestFiveK: bestFiveKId && bestFiveKId !== aId && bestFiveKId !== bId ? () => router.push(`/c/${aId}/best-5k`, STAY) : undefined,
+          lastSimilar: id => router.push(`/c/${aId}/${id}`, STAY),
         }}
       />
     </div>

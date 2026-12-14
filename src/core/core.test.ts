@@ -7,6 +7,7 @@ import { latestContext } from './latest';
 import { defaultFilters, applyFilters } from './filters';
 import { trackFromStreams, movingTrackFromStreams, bestWindow, gpsSuspect } from './track';
 import { compareRuns } from './compare';
+import { kmColumn, defaultBracket, dragBracket, linkBracket, isLinked, stretchOf, rangeLabel, cellLabel } from './stretch';
 import { fmtTime, fmtGap, fmtSecs, fmtStretch, ordinal, fmtDate } from './format';
 import { customDistance } from './distances';
 import type { Run } from './types';
@@ -149,6 +150,72 @@ describe('compare', () => {
 
   it('returns null when a run has no track', () => {
     expect(compareRuns(runWith([0, 1, 2]), runWith([0, 1], { track: null }))).toBeNull();
+  });
+});
+
+describe('stretch bracket', () => {
+  // 5.3 km at 3 s per 10 m and 7 km at 3.1 s per 10 m.
+  const short = Array.from({ length: 531 }, (_, i) => i * 3);
+  const long = Array.from({ length: 701 }, (_, i) => i * 3.1);
+  const cols = { a: kmColumn(short), b: kmColumn(long) };
+
+  it('cuts a run into whole km with the leftover as a tail', () => {
+    expect(cols.a.cells).toHaveLength(5);
+    expect(cols.a.cells[1]).toEqual({ startM: 1000, time: 300 });
+    expect(cols.a.tail).toEqual({ lenM: 300, time: 90 });
+    expect(cols.b.tail).toBeNull();
+  });
+
+  it('lines km up on the start of a best stretch', () => {
+    const col = kmColumn(long, 2100);
+    expect(col.lead).toBe(2);
+    expect(col.cells[0].startM).toBe(100);
+    expect(col.cells[col.lead].startM).toBe(2100);
+    expect(col.cells).toHaveLength(6);
+    expect(col.tail?.lenM).toBe(900);
+    expect(cellLabel(col, 2)).toBe('2.1');
+    expect(rangeLabel(col, 2, 2)).toBe('2.1 to 4.1 km');
+  });
+
+  it('starts over as much as both runs share, or the distance compared', () => {
+    expect(defaultBracket(cols, null)).toEqual({ a: 0, b: 0, len: 5 });
+    expect(defaultBracket(cols, 3)).toEqual({ a: 0, b: 0, len: 3 });
+    expect(defaultBracket({ a: kmColumn([0, 1, 2]), b: cols.b }, null)).toBeNull();
+    expect(defaultBracket(cols, 0.4)).toBeNull();
+  });
+
+  it('slides and resizes both sides together when linked, one km at a time, inside both runs', () => {
+    const start = { a: 0, b: 0, len: 2 };
+    expect(dragBracket(cols, start, 'a', 'body', 1, true)).toEqual({ a: 1, b: 1, len: 2 });
+    expect(dragBracket(cols, start, 'b', 'body', 9, true)).toEqual({ a: 3, b: 3, len: 2 });
+    expect(dragBracket(cols, start, 'a', 'body', -4, true)).toEqual(start);
+    expect(dragBracket(cols, start, 'a', 'end', 9, true)).toEqual({ a: 0, b: 0, len: 5 });
+    expect(dragBracket(cols, start, 'a', 'end', -9, true)).toEqual({ a: 0, b: 0, len: 1 });
+    expect(dragBracket(cols, { a: 2, b: 2, len: 2 }, 'b', 'start', -1, true)).toEqual({ a: 1, b: 1, len: 3 });
+    expect(dragBracket(cols, { a: 2, b: 2, len: 2 }, 'b', 'start', 5, true)).toEqual({ a: 3, b: 3, len: 1 });
+  });
+
+  it('slides each side on its own when unlinked, keeping the same length', () => {
+    const start = { a: 0, b: 0, len: 5 };
+    const lastFive = dragBracket(cols, start, 'b', 'body', 9, false);
+    expect(lastFive).toEqual({ a: 0, b: 2, len: 5 });
+    expect(isLinked(cols, lastFive)).toBe(false);
+    // Growing one side past the room the other has left slides the other side back.
+    expect(dragBracket(cols, { a: 0, b: 5, len: 2 }, 'a', 'end', 2, false)).toEqual({ a: 0, b: 3, len: 4 });
+    // A side can never grow past the other run's whole length.
+    expect(dragBracket(cols, { a: 0, b: 0, len: 5 }, 'b', 'end', 2, false)).toEqual({ a: 0, b: 0, len: 5 });
+    expect(linkBracket(cols, lastFive)).toEqual({ a: 0, b: 0, len: 5 });
+    expect(linkBracket(cols, { a: 1, b: 5, len: 2 })).toEqual({ a: 1, b: 1, len: 2 });
+  });
+
+  it('adds up the bracketed km of each run and pairs them in order', () => {
+    const s = stretchOf(cols, { a: 0, b: 5, len: 2 });
+    expect(s.timeA).toBeCloseTo(600, 5);
+    expect(s.timeB).toBeCloseTo(620, 5);
+    expect(s.diff).toBeCloseTo(20, 5);
+    expect(s.pairs.map(p => [p.a.startM, p.b.startM])).toEqual([[0, 5000], [1000, 6000]]);
+    expect(rangeLabel(cols.b, 5, 2)).toBe('km 6 to 7');
+    expect(rangeLabel(cols.a, 1, 1)).toBe('km 2');
   });
 });
 

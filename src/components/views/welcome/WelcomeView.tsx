@@ -55,7 +55,7 @@ export function WelcomeView() {
           </button>
         </div>
         <p className="welcome-alt">
-          The demo is Moeen&apos;s real runs, from his own Strava export. Start points are cut to the nearest city or town. No sign-in needed.{' '}
+          The demo is Moeen&apos;s real runs, from his own Strava export. Locations are removed. No sign-in needed.{' '}
           <button type="button" className="link-btn" onClick={startSample}>Or try a made-up runner</button>
         </p>
         {demo === 'failed' && <div className="notice" role="alert"><p>The demo could not open. Try again in a moment, or try the made-up runner.</p></div>}
