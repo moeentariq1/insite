@@ -22,9 +22,16 @@ const LAST_SYNC = 'lastSyncAt';
  */
 export const MIN_SYNC_GAP_MS = 5 * 60_000;
 export const MIN_MANUAL_GAP_MS = 60_000;
+/**
+ * A quick check asks for runs starting up to 30 days before the newest one kept, not only
+ * after it: a run added later with an earlier date (a manual entry, a watch that synced late)
+ * would otherwise wait for the daily full list. Still one read for almost anyone.
+ */
+const RECHECK_BACK_S = 30 * 86_400;
 
 export type SyncResult =
-  | { kind: 'done'; added: number; tracksLeft: number }
+  /** nextCheckAt: the refresh button was pressed within a minute of the last check, so Strava was not asked. */
+  | { kind: 'done'; added: number; tracksLeft: number; nextCheckAt?: number }
   | { kind: 'signed_out' }
   /** The connection was removed (owner, inactivity or revoked on Strava): delete the local copy. */
   | { kind: 'removed' }
@@ -103,7 +110,7 @@ async function syncList(now: number, cancelled: IsCancelled): Promise<number> {
   const cached = await getAll('activities');
   const full = needsFullList(await getMeta(LAST_FULL_LIST), now) || cached.some(a => needsRefresh(a.fetchedAt, now));
   const newest = cached.reduce((m, a) => Math.max(m, Date.parse(a.activity.startDate) / 1000 || 0), 0);
-  const { list, complete } = await fetchList(full || !newest ? null : Math.floor(newest), cancelled);
+  const { list, complete } = await fetchList(full || !newest ? null : Math.max(0, Math.floor(newest) - RECHECK_BACK_S), cancelled);
   if (cancelled()) throw new Cancelled();
   await putMany('activities', list.map(activity => ({ id: activity.id, activity, fetchedAt: now })));
   // Only a complete list can prove a run is gone; a cut-off list would delete the oldest runs.
@@ -171,7 +178,8 @@ export async function syncWithStrava(onProgress: (p: SyncProgress) => void, canc
     // A clock set back (last in the future) never blocks a check.
     const gap = force ? MIN_MANUAL_GAP_MS : MIN_SYNC_GAP_MS;
     if (last !== null && now >= last && now - last < gap) {
-      return { kind: 'done', added: 0, tracksLeft: (await tracksToFetch(now)).length };
+      const tracksLeft = (await tracksToFetch(now)).length;
+      return force ? { kind: 'done', added: 0, tracksLeft, nextCheckAt: last + gap } : { kind: 'done', added: 0, tracksLeft };
     }
     await setMeta(LAST_SYNC, now);
     const added = await syncList(now, cancelled);

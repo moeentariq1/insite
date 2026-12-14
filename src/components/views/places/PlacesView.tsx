@@ -14,7 +14,7 @@ import { placeLabel } from './place-label';
 const PERIOD_CHOICES: readonly Period[] = ['4w', '3m', 'year', 'all'];
 
 export function PlacesView() {
-  const { ds, edits, updateEdits } = useDataset();
+  const { ds, edits, updateEdits, mode } = useDataset();
   const [period, setPeriod] = useState<Period>('all');
   // Tiles for every run, so changing the period never fetches again.
   const { state, retry } = useTownRows(ds.runs);
@@ -28,6 +28,18 @@ export function PlacesView() {
     if (name) placeNames[key] = name; else delete placeNames[key];
     return { ...e, placeNames };
   });
+
+  if (mode === 'demo') {
+    return (
+      <div className="view-in places">
+        <h1 className="page-title">Places</h1>
+        <div className="panel empty">
+          <h2>No places in the demo</h2>
+          <p>Locations are removed from Moeen&apos;s runs. With your own runs, this page shows the cities and towns you run in.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="view-in places">

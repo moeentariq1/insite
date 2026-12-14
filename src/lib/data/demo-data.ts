@@ -1,5 +1,5 @@
 // Moeen's own runs for the public demo, built from his Strava archive (not the API) by
-// scripts/build-demo.ts. Each start there is the centre of the nearest town, never the real start point.
+// scripts/build-demo.ts. It carries no locations: every start is null.
 import { z } from 'zod';
 import type { Run } from '@/core/types';
 

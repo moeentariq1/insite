@@ -12,7 +12,11 @@ import { clearEdits, MODE_STORAGE_KEY, readEdits, readMode, runsFromCache, write
 import { disconnectStrava, fetchStatus } from './server-calls';
 
 export type SyncState =
-  | { phase: 'idle'; tracksLeft: number }
+  /**
+   * nextCheckAt: a refresh came too soon after the last check; say when the next one can go.
+   * added: how many new runs the last refresh found, so a press always ends with an answer.
+   */
+  | { phase: 'idle'; tracksLeft: number; nextCheckAt?: number; added?: number }
   | { phase: 'syncing'; done: number; total: number }
   | { phase: 'signed_out' }
   /** daily: Strava's day limit is used up, so the wait runs to the next day rather than minutes. */
@@ -67,10 +71,13 @@ const DAILY_WAIT_MS = 20 * 60 * 1000;
 /** While open, re-check this often: expiry, deletions on Strava, and the next batch of tracks. */
 const TICK_MS = 15 * 60_000;
 const IDLE: SyncState = { phase: 'idle', tracksLeft: 0 };
+/** A check the runner asked for stays on screen at least this long, so it reads as a check, not a flicker. */
+const MIN_CHECK_SHOWN_MS = 1200;
+const pause = (ms: number) => new Promise<void>(resolve => { window.setTimeout(resolve, ms); });
 
 function toSyncState(r: SyncResult): SyncState {
   switch (r.kind) {
-    case 'done': return { phase: 'idle', tracksLeft: r.tracksLeft };
+    case 'done': return r.nextCheckAt ? { phase: 'idle', tracksLeft: r.tracksLeft, nextCheckAt: r.nextCheckAt } : { phase: 'idle', tracksLeft: r.tracksLeft };
     case 'signed_out': case 'removed': return { phase: 'signed_out' };
     case 'rate_limited': return { phase: 'rate_limited', retryAt: r.retryAt, remaining: r.remaining, daily: r.retryAt - Date.now() > DAILY_WAIT_MS, own: r.own };
     case 'error': return { phase: 'error', message: r.message };
@@ -138,6 +145,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const mine = generation.current;
     const cancelled = () => generation.current !== mine;
     setSync({ phase: 'syncing', done: 0, total: 0 });
+    const started = Date.now();
     try {
       const result = await syncWithStrava(p => {
         if (cancelled()) return;
@@ -153,7 +161,12 @@ export function DataProvider({ children }: { children: ReactNode }) {
         await wipeLocal({ revoked: true, wiped: true, reason: 'removed' });
         return;
       }
-      setSync(toSyncState(result));
+      const asked = force && !(result.kind === 'done' && result.nextCheckAt !== undefined);
+      if (asked) {
+        await pause(MIN_CHECK_SHOWN_MS - (Date.now() - started));
+        if (cancelled()) return;
+      }
+      setSync(asked && result.kind === 'done' ? { phase: 'idle', tracksLeft: result.tracksLeft, added: result.added } : toSyncState(result));
     } catch (err) {
       console.error('[data] sync or reload failed', err);
       if (!cancelled()) setSync({ phase: 'error', message: 'Could not read your saved runs. Try again.' });
