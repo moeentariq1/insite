@@ -137,15 +137,24 @@ html, body { min-height: 100%; }
 .greeting b { color: var(--ink); font-weight: var(--display-weight); }
 
 /* ---------- compare: both runs pickable ---------- */
-.run-picks { display: grid; gap: 12px; margin: 4px 0 18px; }
-.run-pick .field-label { display: inline-flex; align-items: center; gap: 8px; }
-.run-pick .field-label::before { content: ""; width: 12px; height: 12px; border-radius: 50%; }
-.run-pick.a .field-label::before { background: var(--you); box-shadow: 0 0 0 1.5px var(--ink); }
-.run-pick.b .field-label::before { background: var(--pacer); }
-.run-pick-actions { flex-wrap: wrap; }
+/* The pickers stick under the phone top bar (or at the top of the page on desktop) for as long as the comparison is on screen. */
+.run-picks { position: sticky; top: var(--topbar-h, 0px); z-index: var(--z-sticky); display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: 8px; margin: 4px -16px 12px; padding: 10px 16px; background: var(--bg); border-bottom: var(--rule) solid var(--line); }
+.run-pick { position: relative; min-width: 0; }
+.run-pick::before { content: ""; position: absolute; left: 14px; top: 50%; z-index: 1; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; pointer-events: none; }
+.run-pick.a::before { background: var(--you); box-shadow: 0 0 0 1.5px var(--ink); }
+.run-pick.b::before { background: var(--pacer); }
+.run-pick .lb-btn { padding-left: 36px; min-height: 44px; }
+.run-pick .lb-btn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.run-swap { grid-column: 2; grid-row: 1 / span 2; min-height: 0; height: 100%; padding: 0; }
+.run-swap svg { transform: rotate(90deg); }
+.run-pick-actions { flex-wrap: wrap; margin-bottom: 14px; }
 @container app (min-width: 640px) {
-  .run-picks { grid-template-columns: 1fr 1fr; max-width: 760px; }
-  .run-pick-actions { grid-column: 1 / -1; }
+  .run-picks { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px; max-width: 808px; }
+  .run-swap { grid-column: 3; grid-row: 1; }
+  .run-swap svg { transform: none; }
+}
+@container app (min-width: 880px) {
+  .run-picks { margin-inline: 0; padding-inline: 0; max-width: none; grid-template-columns: minmax(0, 380px) minmax(0, 380px) 48px; }
 }
 
 /* ---------- terms agreement before connecting ---------- */
@@ -178,10 +187,6 @@ html, body { min-height: 100%; }
 .filter-panel[data-open] { display: grid; }
 .filter-panel .field { margin: 0; padding: 12px 0; }
 .filter-panel-foot { grid-column: 1 / -1; display: flex; justify-content: flex-end; padding-bottom: 4px; }
-@container app (min-width: 880px) {
-  .filter-panel { display: grid; }
-  .filterbar .filter-btn { display: none; }
-}
 
 /* ---------- sign out ---------- */
 .topbar-end { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -199,6 +204,8 @@ html, body { min-height: 100%; }
 
 /* ---------- comparison inline on the Bests page ---------- */
 .inline-compare { margin-top: 28px; padding-top: 18px; border-top: var(--rule) solid var(--line); scroll-margin-top: 72px; }
+/* A new comparison scrolls to its pickers, so the result and the chart land on screen, not just the heading. */
+.inline-compare .run-picks { scroll-margin-top: var(--topbar-h, 0px); }
 .inline-compare .cmp-head { font-size: var(--step-3); margin-top: 14px; }
 
 /* ---------- phones: tighter boxes ---------- */

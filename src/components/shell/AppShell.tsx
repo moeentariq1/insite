@@ -1,6 +1,6 @@
 'use client';
 // Frame around every app screen: boot loader until data is ready, nav, top bar with sync state.
-import { Suspense, useEffect, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useData } from '@/lib/data/DataProvider';
@@ -29,6 +29,32 @@ export function BootScreen({ label = 'Opening' }: { label?: string }) {
       <FinishLine />
       <p>{label}</p>
     </div>
+  );
+}
+
+/**
+ * The phone top bar. Publishes its height as --topbar-h so anything else that sticks
+ * (the run pickers in a comparison) can sit just under it; 0 on desktop, where the bar is hidden.
+ */
+function TopBar() {
+  const bar = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const publish = () => document.documentElement.style.setProperty('--topbar-h', `${el.offsetHeight}px`);
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <header className="topbar" ref={bar}>
+      <Wordmark />
+      <div className="topbar-end">
+        <SyncStatus compact />
+        <SignOutButton className="btn btn-quiet topbar-signout" />
+      </div>
+    </header>
   );
 }
 
@@ -61,13 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SignOutButton className="nav-logout" icon />
         </nav>
         <main className="main" id="main" tabIndex={-1}>
-          <header className="topbar">
-            <Wordmark />
-            <div className="topbar-end">
-              <SyncStatus compact />
-              <SignOutButton className="btn btn-quiet topbar-signout" />
-            </div>
-          </header>
+          <TopBar />
           <Suspense fallback={<div className="skel" style={{ height: 180 }}><div className="bone big" /><div className="bone" /></div>}>
             {children}
           </Suspense>

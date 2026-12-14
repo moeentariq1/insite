@@ -1,5 +1,6 @@
 import type { KmRow } from '@/core/compare';
-import { fmtTime, fmtSecs } from '@/core/format';
+import { fmtTime } from '@/core/format';
+import { DiffMark } from './DiffMark';
 
 interface Props {
   rows: KmRow[];
@@ -21,20 +22,14 @@ export function SplitTable({ rows, labelA, labelB }: Props) {
           <tr><th scope="col">Km</th><th scope="col">Yellow</th><th scope="col">Blue</th><th scope="col">Difference</th></tr>
         </thead>
         <tbody>
-          {rows.map(k => {
-            const d = Math.round(k.diff);
-            return (
-              <tr key={k.km}>
-                <th scope="row">{k.km}{k.partial !== null && <span className="faint"> ({k.partial} m)</span>}</th>
-                <td className={k.a < k.b ? 'faster-a' : ''}>{fmtTime(k.a)}</td>
-                <td className={k.b < k.a ? 'faster-b' : ''}>{fmtTime(k.b)}</td>
-                <td className={d > 0 ? 'diff-up' : d < 0 ? 'diff-down' : ''}>
-                  {d > 0 ? <><span aria-hidden="true">▲ </span><span className="sr">Yellow gained </span></> : d < 0 ? <><span aria-hidden="true">▼ </span><span className="sr">Yellow lost </span></> : null}
-                  {fmtSecs(d)}
-                </td>
-              </tr>
-            );
-          })}
+          {rows.map(k => (
+            <tr key={k.km}>
+              <th scope="row">{k.km}{k.partial !== null && <span className="faint"> ({k.partial} m)</span>}</th>
+              <td className={k.a < k.b ? 'faster-a' : ''}>{fmtTime(k.a)}</td>
+              <td className={k.b < k.a ? 'faster-b' : ''}>{fmtTime(k.b)}</td>
+              <td><DiffMark diff={k.diff} /></td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

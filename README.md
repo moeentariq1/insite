@@ -19,7 +19,7 @@ Phone-first, with a real desktop layout. Built with Next.js 16 and the Strava AP
 |---|---|
 | Home | How did my latest run compare with the last similar one? Did it set a best? Am I running more than usual this week? |
 | Bests (per distance) | Every attempt at 5k (or 1k, 10k, half), ranked, including the fastest 5k inside a longer run. Progression chart, filters by period, route, race, heat. |
-| Compare | Two runs lined up by distance: who was ahead where, km splits, and two lights racing along the route. |
+| Compare | Two runs lined up by distance: who was ahead where, km splits, and two lights racing along the route. A bracket on the km splits picks any stretch of whole km to compare, the same km of both runs or a different stretch of each. |
 | Runs, run detail | Splits, pace over the run, bests inside it. Mark a race, hide a run with bad GPS, confirm a fast stretch is real. |
 | Trends | Rough fitness and fatigue from pace alone, and what your 5k suggests for 10k and the half. |
 | Places | What share of your runs, km and time start in each town, by period. Rename any place ("Home", "Work"). |

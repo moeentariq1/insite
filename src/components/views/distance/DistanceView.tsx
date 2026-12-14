@@ -23,6 +23,7 @@ export function DistanceView() {
   const params = useParams<{ dist: string }>();
   const search = useSearchParams();
   const router = useRouter();
+  // Filters start closed on every screen size; the Filters button opens and closes them.
   const [panelOpen, setPanelOpen] = useState(false);
   const [heat, setHeat] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
@@ -51,12 +52,14 @@ export function DistanceView() {
   const pairA = selected.length === 2 ? ds.runs.find(r => r.id === selected[0]) : undefined;
   const pairB = selected.length === 2 ? ds.runs.find(r => r.id === selected[1]) : undefined;
   const pairKey = pairA && pairB ? `${pairA.id}:${pairB.id}` : '';
-  // Bring a new comparison into view; changing the runs inside it doesn't jump the page.
+  // Bring a new comparison into view, from its run pickers down, so the result is on screen and not just the heading.
+  // Changing the runs inside it doesn't jump the page.
   const pairOpen = pairKey !== '';
   useEffect(() => {
     if (!pairOpen) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.getElementById('inline-compare')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    const target = document.querySelector('#inline-compare .run-picks') ?? document.getElementById('inline-compare');
+    target?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }, [pairOpen]);
 
   const waiting = isCustom && custom === null;
